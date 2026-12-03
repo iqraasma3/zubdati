@@ -1,0 +1,57 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>زبدتي - ملخصات الدروس</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1c2330;--card:#fff;--ac:#0e7c66;--bd:#dde2ea;--nt:#fff8e1}
+body.dark{--bg:#10151c;--fg:#e6eaf0;--card:#1a212b;--ac:#3fc4a6;--bd:#2c3644;--nt:#2a2616}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--fg);line-height:1.9}
+header{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:2}
+header h1{font-size:19px;margin:0;flex:1;cursor:pointer;color:var(--ac)}
+button,select,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.p,button.on{background:var(--ac);color:#fff;border:0}
+main{max-width:720px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:10px 0}
+.c.l{cursor:pointer}.c h3{margin:0 0 4px;color:var(--ac)}
+.flip{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
+.ok{border-color:#2e9e5b;background:rgba(46,158,91,.15)}.bad{border-color:#d44;background:rgba(221,68,68,.15)}
+.notes{background:var(--nt);border-color:#e0c060}.notes ol{padding-inline-start:22px;margin:0}
+svg{width:100%;height:auto;display:block}.cap{font-size:14px;opacity:.8;text-align:center}
+a.bk{color:var(--ac);word-break:break-all}small{opacity:.75}
+.warn{font-size:13px;opacity:.8;border-top:1px dashed var(--bd);margin-top:10px;padding-top:8px}
+</style></head><body><header><h1 onclick="go('')">📚 زبدتي</h1><button onclick="document.body.classList.toggle('dark');localStorage.d=document.body.classList.contains('dark')?1:''">🌙</button></header>
+<main id="m"></main>
+<script src="data.js"></script><script>
+if(localStorage.d)document.body.classList.add('dark');
+const m=document.getElementById('m'),L=window.LESSONS,go=h=>{location.hash=h};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/[\[\]][^\[\]\n]{0,40}?[\[\]]/g,x=>`<bdi dir=ltr>${x}</bdi>`);
+function nl(f){const W=340,P=24,rh=40,h=f.rows.length*rh+44;const X=v=>P+(v-f.min)/(f.max-f.min)*(W-2*P);
+ let s=`<svg viewBox="0 0 ${W} ${h}" direction="ltr" role="img" aria-label="figure"><g font-size="11" fill="currentColor" text-anchor="middle">`;
+ f.rows.forEach((r,i)=>{const y=24+i*rh,c=r.c||'#0e7c66',a=r.a==null?P-8:X(r.a),b=r.b==null?W-P+8:X(r.b);
+  s+=`<line x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="5"/>`;
+  if(r.a==null)s+=`<path d="M${P-12} ${y}l10 -7v14z" fill="${c}"/>`;else s+=`<circle cx="${a}" cy="${y}" r="5.5" fill="${r.ao?'#fff':c}" stroke="${c}" stroke-width="2.5"/>`;
+  if(r.b==null)s+=`<path d="M${W-P+12} ${y}l-10 -7v14z" fill="${c}"/>`;else s+=`<circle cx="${b}" cy="${y}" r="5.5" fill="${r.bo?'#fff':c}" stroke="${c}" stroke-width="2.5"/>`;
+  s+=`<text x="${W/2}" y="${y-9}" fill="${c}" font-size="12" direction="rtl">${r.t.replace(/[\[\]][^\[\]]*?[\[\]]/g,x=>"\u2066"+x+"\u2069")}</text>`});
+ const ay=f.rows.length*rh+14;s+=`<line x1="${P-10}" x2="${W-P+10}" y1="${ay}" y2="${ay}" stroke="currentColor" opacity=".5"/>`;
+ for(let v=f.min;v<=f.max;v++)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${ay-4}" y2="${ay+4}" stroke="currentColor" opacity=".6"/><text x="${X(v)}" y="${ay+17}">${v}</text>`;
+ return s+`</g></svg><div class=cap>${esc(f.cap)}</div>`}
+function card(l){return `<div class="c l" onclick="go('l/${l.id}')"><h3>${esc(l.title)}</h3><small>${esc(l.grade)} · ${esc(l.term)} · ${esc(l.subject)}</small></div>`}
+function home(q='',gr='',su=''){
+ const G=[...new Set(L.map(l=>l.grade))],S=[...new Set(L.map(l=>l.subject))];
+ const f=L.filter(l=>(!gr||l.grade==gr)&&(!su||l.subject==su)&&(!q||(l.title+l.subject+l.notes.join(' ')+l.summary.map(x=>x.h+x.p.join(' ')).join(' ')).includes(q)));
+ m.innerHTML=`<input id=q placeholder="ابحث عن درس..." value="${esc(q)}" style="width:100%"><div class=row><select id=gr><option value="">كل الصفوف${G.map(s=>`<option ${s==gr?'selected':''}>${s}`).join('')}</select><select id=su><option value="">كل المواد${S.map(s=>`<option ${s==su?'selected':''}>${s}`).join('')}</select></div>${f.map(card).join('')||'<p>لا نتائج</p>'}`;
+ const u=()=>home(q.value,gr.value,su.value);q.oninput=()=>{const p=q.selectionStart;u();const e=document.getElementById('q');e.focus();e.setSelectionRange(p,p)};gr.onchange=u;su.onchange=u}
+function lesson(id,tab='s'){
+ const l=L.find(x=>x.id==id);if(!l)return home();
+ const T=[['s','ملخص'],['n','نوتس'],['f','كاردز'],['q','اختبار']];
+ m.innerHTML=`<h2 style="margin:.2em 0">${esc(l.title)}</h2><small>${esc(l.grade)} · ${esc(l.term)} · ${esc(l.subject)} · ${esc(l.unit||'')}</small><div class=row>${T.map(([k,n])=>`<button class="${k==tab?'on':''}" onclick="lesson('${id}','${k}')">${n}</button>`).join('')}</div><div id=b></div>`;
+ const b=document.getElementById('b');
+ if(tab=='s')b.innerHTML=l.summary.map(x=>`<div class=c><h3>${esc(x.h)}</h3>${x.p.map(t=>`<p style="margin:.3em 0">${esc(t)}</p>`).join('')}${x.fig!=null?`<div class=c style="background:transparent">${nl(l.figs[x.fig])}</div>`:''}</div>`).join('')
+  +`<div class=c><b>📖 الكتاب الرسمي:</b> <a class=bk href="${l.book.url}" target=_blank rel=noopener>${esc(l.book.label)}</a><br><small>${esc(l.book.page)}</small><div class=warn>الملخص مكتوب بأسلوبنا اعتماداً على كتاب الوزارة، ولسه محتاج مراجعة من مدرس قبل الاعتماد عليه في المذاكرة.</div></div>`;
+ if(tab=='n')b.innerHTML=`<div class="c notes"><h3>📝 أهم 10 معلومات</h3><ol>${l.notes.map(x=>`<li>${esc(x)}`).join('')}</ol></div>`;
+ if(tab=='f'){let i=0,sh=false;const r=()=>{b.innerHTML=`<div class="c flip" onclick="window._t()">${esc(sh?l.cards[i][1]:l.cards[i][0])}</div><p style="text-align:center">${i+1}/${l.cards.length} · اضغط على البطاقة للقلب</p><div class=row><button onclick="window._n(-1)">السابق</button><button class=p onclick="window._n(1)">التالي</button></div>`};window._t=()=>{sh=!sh;r()};window._n=d=>{i=(i+d+l.cards.length)%l.cards.length;sh=false;r()};r()}
+ if(tab=='q'){let i=0,s=0,lock=false;const r=()=>{lock=false;if(i>=l.quiz.length){b.innerHTML=`<div class=c><h3>النتيجة: ${s} من ${l.quiz.length}</h3><button class=p onclick="lesson('${id}','q')">أعد الاختبار</button></div>`;return}
+ const q=l.quiz[i];b.innerHTML=`<div class=c><b>${i+1}/${l.quiz.length}. ${esc(q.q)}</b>${q.o.map((o,k)=>`<div class="c l" onclick="window._a(${k},this)">${esc(o)}</div>`).join('')}</div>`};
+ window._a=(k,el)=>{if(lock)return;lock=true;const q=l.quiz[i];if(k==q.a){s++;el.classList.add('ok')}else{el.classList.add('bad');el.parentNode.children[q.a+1].classList.add('ok')}setTimeout(()=>{i++;r()},1100)};r()}
+}
+function route(){const h=location.hash.slice(1);h.startsWith('l/')?lesson(h.slice(2)):home()}
+addEventListener('hashchange',route);route();
+</script></body></html>
